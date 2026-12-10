@@ -75,18 +75,22 @@ def load_spec(source: str | Path) -> TokenSpec:
     if type(source) == str:
         clear = source.strip()
         if clear == "" or clear[0] not in "{[":
-            with open(source, "r") as file:
-                text = file.read()
+            try:
+                with open(source, "r", encoding="utf-8") as file:
+                    text = file.read()
+            except OSError as e:
+                raise SpecError(f"Cannot read spec file: {e}")
         else:
             text = source
 
     elif isinstance(source, Path):
-        with open(source, "r") as file:
-            text = file.read()
+        try:
+            with open(source, "r", encoding="utf-8") as file:
+                text = file.read()
+        except OSError as e:
+            raise SpecError(f"Cannot read spec file: {e}")
 
-    else:
-        raise SpecError("Source must be a file or JSON string")
-
+                   
     try:
         data = json.loads(text)
     except json.JSONDecodeError:
